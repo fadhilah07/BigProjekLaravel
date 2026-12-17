@@ -8,7 +8,7 @@
 </head>
 <body class="bg-[#f0f6ff] text-[#1e293b] leading-relaxed font-sans antialiased">
 
-    <nav class="bg-gradient-to-br from-[#0d47a1] to-[#1976d2] text-white px-8 py-4 flex justify-between items-center flex-wrap gap-4 shadow-[0_3px_10px_rgba(13,71,161,0.2)]">
+    {{-- <nav class="bg-gradient-to-br from-[#0d47a1] to-[#1976d2] text-white px-8 py-4 flex justify-between items-center flex-wrap gap-4 shadow-[0_3px_10px_rgba(13,71,161,0.2)]">
         <h1 class="text-[20px] font-semibold tracking-wide">
             Admin
         </h1>
@@ -32,7 +32,7 @@
                 </button>
             </form>
         </div>
-    </nav>
+    </nav> --}}
 
     <div class="max-w-[1150px] mx-auto my-[30px] px-5">
         @yield('content')

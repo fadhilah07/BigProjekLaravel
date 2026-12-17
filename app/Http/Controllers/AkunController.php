@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Produk;
 use App\Models\User;
+use App\Models\Keranjang;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -17,6 +18,7 @@ class AkunController extends Controller
 
     public function login(Request $request)
     {
+        
         $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
@@ -96,8 +98,17 @@ class AkunController extends Controller
             });
         })->orderBy('nama_produk')->get();
 
-       
-        return view('user.katalog', compact('produks', 'search'));
+       $totalKeranjang = 0;
+        if (Auth::check()) {
+            $totalKeranjang = (int) Keranjang::where('user_id', Auth::id())
+                ->where('status', 'aktif')
+                ->sum('jumlah');
+        }
+
+        return response()
+            ->view('user.katalog', compact('produks', 'search', 'totalKeranjang'))
+            ->header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0')
+            ->header('Pragma', 'no-cache');
     }
 
     public function logout(Request $request)
@@ -106,6 +117,6 @@ class AkunController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('katalog.index');
     }
 }
