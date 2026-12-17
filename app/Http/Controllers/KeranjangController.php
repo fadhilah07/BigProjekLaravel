@@ -61,7 +61,7 @@ class KeranjangController extends Controller
                 ]);
             }
 if ($request->input('aksi') === 'beli') {
-                return redirect()->route('pembayaran.index', ['item' => $item->getKey()]);
+                return redirect()->route('keranjang.index');
             }
 
             return back();

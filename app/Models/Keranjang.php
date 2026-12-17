@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Keranjang extends Model
 {
-    protected $fillable = ['user_id', 'produk_id', 'jumlah', 'status'];
+    protected $fillable = ['user_id', 'produk_id', 'ukuran','jumlah', 'status'];
 
     public function user(): BelongsTo
     {
