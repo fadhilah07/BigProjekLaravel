@@ -34,52 +34,30 @@
                    value="{{ old('kategori', $produk->kategori) }}"
                    class="w-full px-[14px] py-[10px] border border-[#90caf9] rounded-[6px] text-[14px] focus:outline-none focus:border-[#1976d2] focus:ring-[3px] focus:ring-[#1976d2]/15 transition">
             <datalist id="daftar-kategori">
-                <option value="Atasan">
-                <option value="Bawahan">
-                <option value="Outerwear / Jaket">
-                <option value="Sepatu">
+                <option value="Baju">
+                <option value="Celana">
+                <option value="Kerudung">
                 <option value="Aksesoris">
             </datalist>
             @error('kategori')
                 <div class="text-[#d32f2f] text-[13px] mt-[5px]">{{ $message }}</div>
             @enderror
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-[18px]">
-            <div>
-                <label for="ukuran" class="block font-semibold text-[#0d47a1] mb-[6px] text-[14px]">Ukuran</label>
-                <input type="text" id="ukuran" name="ukuran" list="daftar-ukuran"
-                       value="{{ old('ukuran', $produk->ukuran) }}"
-                       class="w-full px-[14px] py-[10px] border border-[#90caf9] rounded-[6px] text-[14px] focus:outline-none focus:border-[#1976d2] focus:ring-[3px] focus:ring-[#1976d2]/15 transition">
-                <datalist id="daftar-ukuran">
-                    <option value="S">
-                    <option value="M">
-                    <option value="L">
-                    <option value="XL">
-                    <option value="XXL">
-                    <option value="All Size">
-                </datalist>
-                @error('ukuran')
-                    <div class="text-[#d32f2f] text-[13px] mt-[5px]">{{ $message }}</div>
-                @enderror
-            </div>
-
-            <div>
-                <label for="bahan" class="block font-semibold text-[#0d47a1] mb-[6px] text-[14px]">Bahan</label>
-                <input type="text" id="bahan" name="bahan" list="daftar-bahan"
-                       value="{{ old('bahan', $produk->bahan) }}"
-                       class="w-full px-[14px] py-[10px] border border-[#90caf9] rounded-[6px] text-[14px] focus:outline-none focus:border-[#1976d2] focus:ring-[3px] focus:ring-[#1976d2]/15 transition">
-                <datalist id="daftar-bahan">
-                    <option value="Katun Combed 30s">
-                    <option value="Katun Linen">
-                    <option value="Denim">
-                    <option value="Fleece">
-                    <option value="Polyester">
-                </datalist>
-                @error('bahan')
-                    <div class="text-[#d32f2f] text-[13px] mt-[5px]">{{ $message }}</div>
-                @enderror
-            </div>
+                  <input type="hidden" name="ukuran" value="All Size">
+        <div class="mb-[18px]">
+            <label for="bahan" class="block font-semibold text-[#0d47a1] mb-[6px] text-[14px]">Bahan</label>
+            <input type="text" id="bahan" name="bahan" list="daftar-bahan"
+                   value="{{ old('bahan', $produk->bahan) }}"
+                   class="w-full px-[14px] py-[10px] border border-[#90caf9] rounded-[6px] text-[14px] focus:outline-none focus:border-[#1976d2] focus:ring-[3px] focus:ring-[#1976d2]/15 transition">
+            <datalist id="daftar-bahan">
+                <option value="Katun">
+                <option value="Linen">
+                <option value="Denim">
+                <option value="Polyester">
+            </datalist>
+            @error('bahan')
+                <div class="text-[#d32f2f] text-[13px] mt-[5px]">{{ $message }}</div>
+            @enderror
         </div>
 
         <div class="mb-[18px]">
@@ -120,7 +98,7 @@
             <div id="preview-container" class="{{ $produk->gambar ? 'flex' : 'hidden' }} mb-3 items-center p-3 bg-[#f0f6ff] border border-[#90caf9] rounded-[6px]">
                 <div class="relative inline-block">
                     <img id="preview-gambar" 
-                         src="{{ $produk->gambar ? asset('img/' . $produk->gambar) : '#' }}" 
+                        src="{{ $produk->gambar ? asset('storage/' . $produk->gambar) : '#' }}"
                          alt="{{ $produk->nama_produk }}" 
                          class="w-24 h-24 object-cover rounded-[6px] border border-[#1976d2] bg-white">
                     <button type="button" onclick="hapusGambarEdit()" title="Hapus gambar"

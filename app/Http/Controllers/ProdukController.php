@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\Produk;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
 class ProdukController extends Controller
@@ -16,7 +15,6 @@ class ProdukController extends Controller
         $produks = Produk::when($search, function ($query, $search) {
             return $query->where('nama_produk', 'like', "%{$search}%")
                 ->orWhere('kategori', 'like', "%{$search}%")
-                ->orWhere('ukuran', 'like', "%{$search}%")
                 ->orWhere('bahan', 'like', "%{$search}%")
                 ->orWhere('deskripsi', 'like', "%{$search}%");
         })->orderBy('id', 'desc')->get();
@@ -56,8 +54,7 @@ class ProdukController extends Controller
 
         $pathGambarBaru = null;
         if ($request->hasFile('gambar')) {
-            // Otomatis membuat folder 'produk' di dalam storage/app/public/
-            // Nama file juga otomatis dibuat unik (hash) untuk menghindari tabrakan nama
+            
             $pathGambarBaru = $request->file('gambar')->store('produk', 'public');
             $input['gambar'] = $pathGambarBaru;
         }
@@ -126,21 +123,14 @@ class ProdukController extends Controller
         ]);
 
         if ($request->hasFile('gambar')) {
-            if (! File::exists(public_path('img'))) {
-                File::makeDirectory(public_path('img'), 0755, true);
+            if ($produk->gambar && Storage::disk('public')->exists($produk->gambar)) {
+                Storage::disk('public')->delete($produk->gambar);
             }
 
-            if ($produk->gambar && File::exists(public_path('img/'.$produk->gambar))) {
-                File::delete(public_path('img/'.$produk->gambar));
-            }
-
-            $gambar = $request->file('gambar');
-            $namaGambar = time().'_'.$gambar->getClientOriginalName();
-            $gambar->move(public_path('img'), $namaGambar);
-            $input['gambar'] = $namaGambar;
+            $input['gambar'] = $request->file('gambar')->store('produk', 'public');
         } elseif ($request->input('hapus_gambar') == '1') {
-            if ($produk->gambar && File::exists(public_path('img/'.$produk->gambar))) {
-                File::delete(public_path('img/'.$produk->gambar));
+            if ($produk->gambar && Storage::disk('public')->exists($produk->gambar)) {
+                Storage::disk('public')->delete($produk->gambar);
             }
             $input['gambar'] = null;
         }
@@ -155,8 +145,8 @@ class ProdukController extends Controller
     {
         $produk = Produk::findOrFail($id);
 
-        if ($produk->gambar && File::exists(public_path('img/'.$produk->gambar))) {
-            File::delete(public_path('img/'.$produk->gambar));
+       if ($produk->gambar && Storage::disk('public')->exists($produk->gambar)) {
+            Storage::disk('public')->delete($produk->gambar);
         }
 
         $produk->delete();
