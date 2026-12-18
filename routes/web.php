@@ -1,9 +1,9 @@
-
 <?php
 
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\KeranjangController;
 use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\PromoController;
 use Illuminate\Support\Facades\Route;
 
 // HALAMAN UTAMA LANGSUNG KATALOG
@@ -22,16 +22,8 @@ Route::post('/logout', [AkunController::class, 'logout'])->name('logout');
 Route::get('/katalog', [AkunController::class, 'katalog'])
     ->name('katalog.index');
 
-// FITUR YANG MEMERLUKAN LOGIN
+// FITUR YANG MEMERLUKAN LOGIN (USER & ADMIN)
 Route::middleware('auth')->group(function () {
-
-    // KELOLA PRODUK
-    Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
-    Route::get('/produk/create', [ProdukController::class, 'create'])->name('produk.create');
-    Route::post('/produk', [ProdukController::class, 'store'])->name('produk.store');
-    Route::get('/produk/{id}/edit', [ProdukController::class, 'edit'])->name('produk.edit');
-    Route::put('/produk/{id}', [ProdukController::class, 'update'])->name('produk.update');
-    Route::delete('/produk/{id}', [ProdukController::class, 'destroy'])->name('produk.destroy');
 
     // KERANJANG BELANJA
     Route::get('/keranjang', [KeranjangController::class, 'index'])
@@ -52,4 +44,19 @@ Route::middleware('auth')->group(function () {
     // CHECKOUT
     Route::post('/checkout', [KeranjangController::class, 'checkout'])
         ->name('keranjang.checkout');
+});
+
+// ROUTE KHUSUS ADMIN (User biasa yang akses lewat URL akan dilempar ke /katalog)
+Route::middleware(['auth', 'role:admin'])->group(function () {
+
+    // KELOLA PRODUK
+    Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
+    Route::get('/produk/create', [ProdukController::class, 'create'])->name('produk.create');
+    Route::post('/produk', [ProdukController::class, 'store'])->name('produk.store');
+    Route::get('/produk/{id}/edit', [ProdukController::class, 'edit'])->name('produk.edit');
+    Route::put('/produk/{id}', [ProdukController::class, 'update'])->name('produk.update');
+    Route::delete('/produk/{id}', [ProdukController::class, 'destroy'])->name('produk.destroy');
+
+    // KELOLA PROMO
+    Route::resource('promo', PromoController::class);
 });

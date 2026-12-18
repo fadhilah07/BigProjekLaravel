@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\DB;
 class KeranjangController extends Controller
 {
     // Menampilkan daftar keranjang
-    public function index(Request $request)
+   public function index(Request $request)
     {
-        $items = Keranjang::with('produk')
+        $items = Keranjang::with('produk.promoAktif')
             ->where('user_id', auth()->id())
             ->where('status', 'aktif')
             ->when($request->q, fn ($q, $kata) => $q->whereHas('produk', fn ($p) => $p
@@ -21,7 +21,16 @@ class KeranjangController extends Controller
             ->latest()
             ->get();
 
-        $total = $items->sum(fn ($item) => $item->subtotal);
+        $total = $items->sum(function ($item) {
+            $produk = $item->produk;
+            $promo = $produk->promoAktif;
+            $persen = ($promo && $promo->status === 'Aktif') ? (float) $promo->potongan_harga : 0;
+            $hargaSatuan = $persen > 0
+                ? max(0, $produk->harga - ($produk->harga * $persen / 100))
+                : $produk->harga;
+
+            return $hargaSatuan * $item->jumlah;
+        });
 
         return view('user.keranjang', compact('items', 'total'));
     }

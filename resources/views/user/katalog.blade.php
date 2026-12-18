@@ -9,33 +9,49 @@
 </head>
 
 <body class="bg-slate-100 min-h-screen flex flex-col">
-    <nav class="bg-[#1565c0] shadow-sm border-b border-[#0d47a1]">
-        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-            <h1 class="text-lg font-bold text-white">Katalog Produk</h1>
-
+    <nav
+        class="bg-gradient-to-br from-[#0d47a1] to-[#1976d2] text-white px-8 py-4 flex justify-between items-center flex-wrap gap-4 shadow-[0_3px_10px_rgba(13,71,161,0.2)]">
+        <h1 class="text-[20px] font-semibold tracking-wide">
             @auth
-                <div class="flex items-center gap-3">
-                    <span class="text-sm text-blue-100">
+                {{ auth()->user()->role === 'admin' ? 'Admin' : 'Katalog Produk' }}
+            @else
+                Katalog Produk
+            @endauth
+        </h1>
+
+        @auth
+            <div class="flex items-center gap-2.5 flex-wrap">
+                @if (auth()->user()->role === 'admin')
+                    <a href="{{ route('produk.index') }}"
+                        class="text-[#e3f2fd] text-[14px] font-medium px-3.5 py-2 rounded-[6px] bg-white/15 hover:bg-white/25 transition duration-200">
+                        Daftar Produk
+                    </a>
+
+                    <a href="{{ route('katalog.index') }}"
+                        class="text-white text-[14px] font-medium px-3.5 py-2 rounded-[6px] bg-[#0288d1] hover:bg-[#01579b] border border-blue-200/35 transition duration-200">
+                        Katalog
+                    </a>
+
+                    <a href="{{ route('promo.index') }}"
+                        class="text-[#e3f2fd] text-[14px] font-medium px-3.5 py-2 rounded-[6px] bg-white/15 hover:bg-white/25 transition duration-200">
+                        Promo
+                    </a>
+                @else
+                    <span class="text-sm text-blue-100 mr-1">
                         Halo, <strong class="text-white">{{ auth()->user()->username }}</strong>
                     </span>
-                    @if (auth()->user()->role === 'admin')
-                        <a href="{{ route('produk.index') }}"
-                            class="bg-[#1976d2] hover:bg-[#0d47a1] text-white border border-blue-300/40 text-sm px-3 py-1.5 rounded-lg transition font-medium">
-                            Daftar Produk
-                        </a>
-                    @endif
-                    <form action="{{ route('logout') }}" method="POST">
-                        @csrf
-                        <button type="submit"
-                            class="bg-rose-600 hover:bg-rose-700 text-white text-sm px-3 py-1.5 rounded-lg transition font-medium">
-                            Logout
-                        </button>
-                    </form>
-                </div>
-            @endauth
-        </div>
-    </nav>
+                @endif
 
+                <form action="{{ route('logout') }}" method="POST" class="inline">
+                    @csrf
+                    <button type="submit"
+                        class="text-white text-[14px] font-medium px-3.5 py-2 rounded-[6px] bg-rose-600 hover:bg-rose-700 transition duration-200 cursor-pointer">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        @endauth
+    </nav>
     <main class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
 
         @if (session('error'))
@@ -52,7 +68,7 @@
                     class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
 
                 <button type="submit"
-                    class="bg-[#1976d2] hover:bg-[#0d47a1] text-white text-sm px-4 py-2 rounded-lg transition font-medium">
+                    class="bg-[#1976d2] hover:bg-[#0d47a1] text-white text-sm px-4 py-2 rounded-lg transition font-medium cursor-pointer">
                     Cari
                 </button>
 
@@ -78,7 +94,8 @@
                     Keranjang
 
                     @if (($totalKeranjang ?? 0) > 0)
-                        <span style="position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 9999px; background-color: #e11d48; color: #ffffff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; line-height: 1;">
+                        <span
+                            style="position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 9999px; background-color: #e11d48; color: #ffffff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; line-height: 1;">
                             {{ $totalKeranjang }}
                         </span>
                     @endif
@@ -96,17 +113,35 @@
                 @foreach ($produks as $produk)
                     @php
                         $imgUrl = $produk->gambar ? asset('storage/' . $produk->gambar) : '';
-                        $hargaFormat = 'Rp ' . number_format($produk->harga, 0, ',', '.');
+                        $hargaAsli = $produk->harga;
+
+                        // Ganti angka 20 dengan data promo aktif dari database jika sudah dikirim dari controller
+                        $promo = $produk->promoAktif;
+                        $diskonPersen = $promo && $promo->status === 'Aktif' ? (float) $promo->potongan_harga : 0;
+                        $hargaDiskon =
+                            $diskonPersen > 0 ? max(0, $hargaAsli - $hargaAsli * ($diskonPersen / 100)) : $hargaAsli;
+
+                        $hargaAsliFormat = 'Rp ' . number_format($hargaAsli, 0, ',', '.');
+                        $hargaDiskonFormat = 'Rp ' . number_format($hargaDiskon, 0, ',', '.');
                         $deskripsiTeks = $produk->deskripsi ?: 'Tidak ada deskripsi produk.';
                     @endphp
                     <div role="button" tabindex="0" data-nama="{{ $produk->nama_produk }}"
                         data-kategori="{{ $produk->kategori }}" data-ukuran="{{ $produk->ukuran }}"
-                        data-bahan="{{ $produk->bahan }}" data-harga="{{ $hargaFormat }}"
+                        data-bahan="{{ $produk->bahan }}"
+                        data-harga="{{ $diskonPersen > 0 ? $hargaDiskonFormat : $hargaAsliFormat }}"
+                        data-harga-asli="{{ $hargaAsliFormat }}" data-diskon="{{ $diskonPersen }}"
                         data-stok="{{ $produk->stok }}" data-deskripsi="{{ $deskripsiTeks }}"
                         data-gambar="{{ $imgUrl }}"
                         class="produk-card cursor-pointer bg-white rounded-xl shadow-sm border border-slate-200 hover:border-blue-400 hover:shadow transition overflow-hidden flex flex-col text-left">
 
-                        <div class="h-44 bg-slate-100 flex items-center justify-center overflow-hidden">
+                        <div class="relative h-44 bg-slate-100 flex items-center justify-center overflow-hidden">
+                            @if ($diskonPersen > 0)
+                                <span
+                                    class="absolute top-2.5 right-2.5 bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-md shadow-sm z-10">
+                                    -{{ $diskonPersen }}%
+                                </span>
+                            @endif
+
                             @if ($produk->gambar)
                                 <img src="{{ $imgUrl }}" alt="{{ $produk->nama_produk }}"
                                     class="w-full h-full object-cover">
@@ -131,10 +166,19 @@
 
                             <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
                                 <div>
-                                    <span class="font-bold text-slate-900 text-sm block">
-                                        {{ $hargaFormat }}
-                                    </span>
-                                    <span class="text-xs text-slate-500">
+                                    @if ($diskonPersen > 0)
+                                        <span class="text-xs text-slate-400 line-through block leading-tight">
+                                            {{ $hargaAsliFormat }}
+                                        </span>
+                                        <span class="font-bold text-red-600 text-sm block leading-tight">
+                                            {{ $hargaDiskonFormat }}
+                                        </span>
+                                    @else
+                                        <span class="font-bold text-slate-900 text-sm block">
+                                            {{ $hargaAsliFormat }}
+                                        </span>
+                                    @endif
+                                    <span class="text-xs text-slate-500 block mt-0.5">
                                         Stok: {{ $produk->stok }}
                                     </span>
                                 </div>
@@ -146,9 +190,8 @@
                                         <input type="hidden" name="produk_id" value="{{ $produk->getKey() }}">
 
                                         <button type="submit"
-                                            class="bg-[#1976d2] hover:bg-[#0d47a1] disabled:opacity-50 disabled:cursor-not-allowed text-white p-2 rounded-lg transition inline-flex items-center justify-center"
-                                            title="Tambah ke Keranjang"
-                                            {{ $produk->stok <= 0 ? 'disabled' : '' }}>
+                                            class="bg-[#1976d2] hover:bg-[#0d47a1] disabled:opacity-50 disabled:cursor-not-allowed text-white p-2 rounded-lg transition inline-flex items-center justify-center cursor-pointer"
+                                            title="Tambah ke Keranjang" {{ $produk->stok <= 0 ? 'disabled' : '' }}>
                                             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
                                                 viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
                                                 stroke-linecap="round" stroke-linejoin="round">
@@ -159,7 +202,7 @@
                                         </button>
 
                                         <button type="submit" name="aksi" value="beli"
-                                            class="bg-[#0d47a1] hover:bg-[#1565c0] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-3 py-2 rounded-lg transition whitespace-nowrap"
+                                            class="bg-[#0d47a1] hover:bg-[#1565c0] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-3 py-2 rounded-lg transition whitespace-nowrap cursor-pointer"
                                             {{ $produk->stok <= 0 ? 'disabled' : '' }}>
                                             Beli
                                         </button>
@@ -188,16 +231,22 @@
     @guest
         <footer class="border-t border-slate-200 bg-white/70 py-4 text-center text-xs text-slate-500">
             Punya akun?
-            <a href="{{ route('login') }}" class="font-semibold text-slate-700 hover:text-blue-700 hover:underline">Login</a>
+            <a href="{{ route('login') }}"
+                class="font-semibold text-slate-700 hover:text-blue-700 hover:underline">Login</a>
             &bull;
-            <a href="{{ route('register') }}" class="font-semibold text-slate-700 hover:text-blue-700 hover:underline">Registrasi</a>
+            <a href="{{ route('register') }}"
+                class="font-semibold text-slate-700 hover:text-blue-700 hover:underline">Registrasi</a>
         </footer>
     @endguest
 
-    <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 overflow-y-auto">
+    <div id="detailModal"
+        class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 overflow-y-auto">
         <div
             class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl grid grid-cols-1 md:grid-cols-2 my-auto">
-            <div class="h-64 md:h-auto min-h-[280px] bg-slate-100 flex items-center justify-center overflow-hidden">
+            <div
+                class="relative h-64 md:h-auto min-h-[280px] bg-slate-100 flex items-center justify-center overflow-hidden">
+                <span id="modalDiskonBadge"
+                    class="hidden absolute top-3 right-3 bg-red-600 text-white text-xs font-bold px-2.5 py-1 rounded-md shadow-sm z-10"></span>
                 <img id="modalGambar" src="" alt="" class="w-full h-full object-cover hidden">
                 <span id="modalNoGambar" class="text-sm text-slate-400">Tidak ada gambar</span>
             </div>
@@ -211,7 +260,7 @@
                             <h3 id="modalNama" class="text-xl font-bold text-slate-900 leading-snug"></h3>
                         </div>
                         <button type="button" id="tutupModal"
-                            class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1">&times;</button>
+                            class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1 cursor-pointer">&times;</button>
                     </div>
 
                     <div class="text-sm text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-100">
@@ -231,9 +280,12 @@
                 </div>
 
                 <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <span id="modalHarga" class="text-xl font-extrabold text-slate-900"></span>
+                    <div>
+                        <span id="modalHargaAsli" class="hidden text-xs text-slate-400 line-through block"></span>
+                        <span id="modalHarga" class="text-xl font-extrabold text-red-600"></span>
+                    </div>
                     <button type="button" id="btnTutupBawah"
-                        class="bg-[#1976d2] hover:bg-[#0d47a1] text-white text-sm px-4 py-2 rounded-lg transition font-medium">
+                        class="bg-[#1976d2] hover:bg-[#0d47a1] text-white text-sm px-4 py-2 rounded-lg transition font-medium cursor-pointer">
                         Tutup
                     </button>
                 </div>
@@ -245,6 +297,9 @@
         const modal = document.getElementById('detailModal');
         const modalGambar = document.getElementById('modalGambar');
         const modalNoGambar = document.getElementById('modalNoGambar');
+        const modalDiskonBadge = document.getElementById('modalDiskonBadge');
+        const modalHargaAsli = document.getElementById('modalHargaAsli');
+        const modalHarga = document.getElementById('modalHarga');
 
         document.querySelectorAll('.produk-card').forEach(card => {
             card.addEventListener('click', () => {
@@ -252,9 +307,25 @@
                 document.getElementById('modalKategori').textContent = card.dataset.kategori;
                 document.getElementById('modalUkuran').textContent = card.dataset.ukuran;
                 document.getElementById('modalBahan').textContent = card.dataset.bahan;
-                document.getElementById('modalHarga').textContent = card.dataset.harga;
                 document.getElementById('modalStok').textContent = card.dataset.stok + ' pcs';
                 document.getElementById('modalDeskripsi').textContent = card.dataset.deskripsi;
+
+                const diskon = parseFloat(card.dataset.diskon || '0');
+                modalHarga.textContent = card.dataset.harga;
+
+                if (diskon > 0) {
+                    modalDiskonBadge.textContent = `-${diskon}%`;
+                    modalDiskonBadge.classList.remove('hidden');
+                    modalHargaAsli.textContent = card.dataset.hargaAsli;
+                    modalHargaAsli.classList.remove('hidden');
+                    modalHarga.classList.remove('text-slate-900');
+                    modalHarga.classList.add('text-red-600');
+                } else {
+                    modalDiskonBadge.classList.add('hidden');
+                    modalHargaAsli.classList.add('hidden');
+                    modalHarga.classList.remove('text-red-600');
+                    modalHarga.classList.add('text-slate-900');
+                }
 
                 if (card.dataset.gambar) {
                     modalGambar.src = card.dataset.gambar;
@@ -282,12 +353,13 @@
         modal.addEventListener('click', (e) => {
             if (e.target === modal) tutupModal();
         });
-    </script>
-    window.addEventListener('pageshow', (event) => {
+
+        window.addEventListener('pageshow', (event) => {
             if (event.persisted) {
                 window.location.reload();
             }
         });
+    </script>
 </body>
 
 </html>

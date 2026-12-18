@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('produks', function (Blueprint $table) {
             $table->id();
             $table->string('nama_produk', 150);
+            $table->foreignId('promo_id')->constrained('promo')->cascadeOnDelete();
             $table->string('kategori', 100);
             $table->string('ukuran', 50);
             $table->string('bahan', 100);

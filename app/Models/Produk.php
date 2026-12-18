@@ -18,4 +18,11 @@ class Produk extends Model
         'stok',
         'gambar',
     ];
+
+    public function promoAktif()
+{
+    return $this->hasOne(Promo::class, 'produk_id')
+                ->where('status', 'Aktif')
+                ->latest();
+}
 }

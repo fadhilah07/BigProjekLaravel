@@ -88,7 +88,8 @@ class AkunController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
 
-        $produks = Produk::when($search !== '', function ($query) use ($search) {
+        $produks = Produk::with('promoAktif')
+            ->when($search !== '', function ($query) use ($search) {
             return $query->where(function ($subQuery) use ($search) {
                 $subQuery->where('nama_produk', 'like', "%{$search}%")
                          ->orWhere('kategori', 'like', "%{$search}%")
