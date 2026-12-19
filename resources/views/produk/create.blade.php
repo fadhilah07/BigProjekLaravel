@@ -15,7 +15,7 @@
 
     <form action="{{ route('produk.store') }}" method="POST" enctype="multipart/form-data">
         @csrf
-        <input type="hidden" name="ukuran" value="Allsize">
+        <input type="hidden" name="ukuran" value="All Size">
 
         <div class="mb-[18px]">
             <label for="nama_produk" class="block font-semibold text-[#0d47a1] mb-[6px] text-[14px]">Nama Produk</label>
@@ -33,10 +33,9 @@
                    value="{{ old('kategori') }}" placeholder="Pilih atau ketik kategori (misal: Atasan, Celana, Jaket)"
                    class="w-full px-[14px] py-[10px] border border-[#90caf9] rounded-[6px] text-[14px] focus:outline-none focus:border-[#1976d2] focus:ring-[3px] focus:ring-[#1976d2]/15 transition">
             <datalist id="daftar-kategori">
-                <option value="Atasan">
-                <option value="Bawahan">
-                <option value="Outerwear / Jaket">
-                <option value="Sepatu">
+                <option value="Baju">
+                <option value="Celana">
+                <option value="Kerudung">
                 <option value="Aksesoris">
             </datalist>
             @error('kategori')
@@ -47,13 +46,12 @@
         <div class="mb-[18px]">
             <label for="bahan" class="block font-semibold text-[#0d47a1] mb-[6px] text-[14px]">Bahan</label>
             <input type="text" id="bahan" name="bahan" list="daftar-bahan"
-                   value="{{ old('bahan') }}" placeholder="Contoh: Katun Combed, Linen, Denim"
+                   value="{{ old('bahan') }}" placeholder="Contoh: Katun, Linen, Denim"
                    class="w-full px-[14px] py-[10px] border border-[#90caf9] rounded-[6px] text-[14px] focus:outline-none focus:border-[#1976d2] focus:ring-[3px] focus:ring-[#1976d2]/15 transition">
             <datalist id="daftar-bahan">
-                <option value="Katun Combed 30s">
-                <option value="Katun Linen">
+                <option value="Katun">
                 <option value="Denim">
-                <option value="Fleece">
+                <option value="Linen">
                 <option value="Polyester">
             </datalist>
             @error('bahan')

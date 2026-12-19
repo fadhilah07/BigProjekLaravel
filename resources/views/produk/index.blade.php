@@ -21,7 +21,7 @@
 
         <form action="{{ route('produk.index') }}" method="GET" class="flex gap-[10px] mb-5 flex-wrap">
             <input type="text" name="search" value="{{ $search ?? '' }}" 
-                   placeholder="Cari nama produk, kategori, ukuran, bahan, atau deskripsi..."
+                   placeholder="Cari nama produk, kategori, bahan, atau deskripsi..."
                    class="flex-1 min-w-[240px] px-[14px] py-[10px] border border-[#90caf9] rounded-[6px] text-[14px] focus:outline-none focus:border-[#1976d2] focus:ring-[3px] focus:ring-[#1976d2]/15 transition">
             
             <button type="submit" 
