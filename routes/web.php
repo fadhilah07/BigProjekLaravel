@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AkunController;
 use App\Http\Controllers\KeranjangController;
+use App\Http\Controllers\PembelianController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\PromoController;
 use Illuminate\Support\Facades\Route;
@@ -22,7 +23,7 @@ Route::post('/logout', [AkunController::class, 'logout'])->name('logout');
 Route::get('/katalog', [AkunController::class, 'katalog'])
     ->name('katalog.index');
 
-// FITUR YANG MEMERLUKAN LOGIN (USER & ADMIN)
+// FITUR YANG MEMERLUKAN LOGIN
 Route::middleware('auth')->group(function () {
 
     // KERANJANG BELANJA
@@ -42,11 +43,18 @@ Route::middleware('auth')->group(function () {
         ->name('keranjang.destroy');
 
     // CHECKOUT
+    Route::get('/checkout', [KeranjangController::class, 'showCheckout'])
+        ->name('keranjang.checkout.form');
+
     Route::post('/checkout', [KeranjangController::class, 'checkout'])
         ->name('keranjang.checkout');
+
+    // CRUD PEMBELIAN
+    Route::resource('pembelian', PembelianController::class)
+        ->except(['show']);
 });
 
-// ROUTE KHUSUS ADMIN (User biasa yang akses lewat URL akan dilempar ke /katalog)
+// ROUTE KHUSUS ADMIN
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
     // KELOLA PRODUK
