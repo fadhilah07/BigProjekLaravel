@@ -18,7 +18,7 @@ class RoleMiddleware
 
         if (Auth::user()->role !== $role) {
             return redirect()->route('katalog.index')
-                ->with('error', 'Anda tidak memiliki akses ke halaman admin.');
+                ->with('error', 'Anda tidak memiliki akses ke halaman ini.');
         }
 
         return $next($request);

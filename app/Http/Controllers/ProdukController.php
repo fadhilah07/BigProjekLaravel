@@ -12,13 +12,15 @@ class ProdukController extends Controller
     {
         $search = $request->query('search');
 
-        $produks = Produk::when($search, function ($query, $search) {
-            return $query->where('nama_produk', 'like', "%{$search}%")
-                ->orWhere('kategori', 'like', "%{$search}%")
-                ->orWhere('bahan', 'like', "%{$search}%")
-                ->orWhere('deskripsi', 'like', "%{$search}%");
-        })->orderBy('id', 'desc')->get();
-
+        $produks = Produk::where('is_aktif', true)
+            ->when($search, function ($query, $search) {
+                return $query->where(function ($q) use ($search) {
+                    $q->where('nama_produk', 'like', "%{$search}%")
+                        ->orWhere('kategori', 'like', "%{$search}%")
+                        ->orWhere('bahan', 'like', "%{$search}%")
+                        ->orWhere('deskripsi', 'like', "%{$search}%");
+                });
+            })->orderBy('id', 'desc')->get();
         return view('produk.index', compact('produks', 'search'));
     }
 
@@ -26,8 +28,6 @@ class ProdukController extends Controller
     {
         return view('produk.create');
     }
-
-    
 
     public function store(Request $request)
     {
@@ -51,7 +51,7 @@ class ProdukController extends Controller
             'harga',
             'stok',
         ]);
-
+        $input['is_aktif'] = true;
         $pathGambarBaru = null;
         if ($request->hasFile('gambar')) {
             
@@ -59,7 +59,8 @@ class ProdukController extends Controller
             $input['gambar'] = $pathGambarBaru;
         }
 
-        $produkLama = Produk::whereRaw('LOWER(nama_produk) = ?', [strtolower(trim($input['nama_produk']))])
+       $produkLama = Produk::where('is_aktif', true)
+            ->whereRaw('LOWER(nama_produk) = ?', [strtolower(trim($input['nama_produk']))])
             ->whereRaw('LOWER(kategori) = ?', [strtolower(trim($input['kategori']))])
             ->whereRaw('LOWER(ukuran) = ?', [strtolower(trim($input['ukuran']))])
             ->whereRaw('LOWER(bahan) = ?', [strtolower(trim($input['bahan']))])
@@ -92,14 +93,14 @@ class ProdukController extends Controller
 
     public function edit($id)
     {
-        $produk = Produk::findOrFail($id);
+       $produk = Produk::where('is_aktif', true)->findOrFail($id);
 
         return view('produk.edit', compact('produk'));
     }
 
     public function update(Request $request, $id)
     {
-        $produk = Produk::findOrFail($id);
+       $produk = Produk::where('is_aktif', true)->findOrFail($id);
 
         $request->validate([
             'nama_produk' => 'required|string|max:150',
@@ -141,17 +142,13 @@ class ProdukController extends Controller
             ->with('success', 'Produk berhasil diperbarui.');
     }
 
-    public function destroy($id)
+   public function destroy($id)
     {
-        $produk = Produk::findOrFail($id);
+        $produk = Produk::where('is_aktif', true)->findOrFail($id);
 
-       if ($produk->gambar && Storage::disk('public')->exists($produk->gambar)) {
-            Storage::disk('public')->delete($produk->gambar);
-        }
-
-        $produk->delete();
+        $produk->update(['is_aktif' => false]);
 
         return redirect()->route('produk.index')
-            ->with('success', 'Produk berhasil dihapus.');
+            ->with('success', 'Produk berhasil dihapus dari katalog.');
     }
 }

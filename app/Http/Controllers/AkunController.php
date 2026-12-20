@@ -88,17 +88,19 @@ class AkunController extends Controller
     {
         $search = trim((string) $request->query('search', ''));
 
-        $produks = Produk::with('promoAktif')
+       $produks = Produk::with('promoAktif')
+            ->where('is_aktif', true)
             ->when($search !== '', function ($query) use ($search) {
-            return $query->where(function ($subQuery) use ($search) {
-                $subQuery->where('nama_produk', 'like', "%{$search}%")
-                         ->orWhere('kategori', 'like', "%{$search}%")
-                         ->orWhere('ukuran', 'like', "%{$search}%")
-                         ->orWhere('bahan', 'like', "%{$search}%")
-                         ->orWhere('deskripsi', 'like', "%{$search}%");
-            });
-        })->orderBy('nama_produk')->get();
-
+                return $query->where(function ($subQuery) use ($search) {
+                    $subQuery->where('nama_produk', 'like', "%{$search}%")
+                        ->orWhere('kategori', 'like', "%{$search}%")
+                        ->orWhere('ukuran', 'like', "%{$search}%")
+                        ->orWhere('bahan', 'like', "%{$search}%")
+                        ->orWhere('deskripsi', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('nama_produk')
+            ->get();
        $totalKeranjang = 0;
         if (Auth::check()) {
             $totalKeranjang = (int) Keranjang::where('user_id', Auth::id())

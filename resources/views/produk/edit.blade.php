@@ -34,8 +34,8 @@
                    value="{{ old('kategori', $produk->kategori) }}"
                    class="w-full px-[14px] py-[10px] border border-[#90caf9] rounded-[6px] text-[14px] focus:outline-none focus:border-[#1976d2] focus:ring-[3px] focus:ring-[#1976d2]/15 transition">
             <datalist id="daftar-kategori">
-                <option value="Baju">
-                <option value="Celana">
+                <option value="Atasan">
+                <option value="Bawahan">
                 <option value="Kerudung">
                 <option value="Aksesoris">
             </datalist>

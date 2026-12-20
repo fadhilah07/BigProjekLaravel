@@ -95,26 +95,28 @@
             </form>
 
             @auth
-                <a href="{{ route('keranjang.index') }}"
-                    class="relative flex items-center gap-2 bg-[#1976d2] hover:bg-[#0d47a1] text-white px-4 py-2 rounded-lg transition font-medium whitespace-nowrap">
+                @if (auth()->user()->role !== 'admin')
+                    <a href="{{ route('keranjang.index') }}"
+                        class="relative flex items-center gap-2 bg-[#1976d2] hover:bg-[#0d47a1] text-white px-4 py-2 rounded-lg transition font-medium whitespace-nowrap">
 
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="9" cy="21" r="1" />
-                        <circle cx="20" cy="21" r="1" />
-                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                    </svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="9" cy="21" r="1" />
+                            <circle cx="20" cy="21" r="1" />
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                        </svg>
 
-                    Keranjang
+                        Keranjang
 
-                    @if (($totalKeranjang ?? 0) > 0)
-                        <span
-                            style="position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 9999px; background-color: #e11d48; color: #ffffff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; line-height: 1;">
-                            {{ $totalKeranjang }}
-                        </span>
-                    @endif
+                        @if (($totalKeranjang ?? 0) > 0)
+                            <span
+                                style="position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 9999px; background-color: #e11d48; color: #ffffff; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #ffffff; line-height: 1;">
+                                {{ $totalKeranjang }}
+                            </span>
+                        @endif
 
-                </a>
+                    </a>
+                @endif
             @endauth
 
         </div>
@@ -132,7 +134,9 @@
                 @foreach ($produks as $produk)
 
                     @php
-                        $imgUrl = $produk->gambar ? asset('storage/' . $produk->gambar) : '';
+                        $gambarAda = $produk->gambar
+                            && \Illuminate\Support\Facades\Storage::disk('public')->exists($produk->gambar);
+                        $imgUrl = $gambarAda ? asset('storage/' . $produk->gambar) : '';
                         $hargaAsli = $produk->harga;
 
                         $promo = $produk->promoAktif;
@@ -172,7 +176,7 @@
                                 </span>
                             @endif
 
-                            @if ($produk->gambar)
+                            @if ($gambarAda)
                                 <img src="{{ $imgUrl }}"
                                     alt="{{ $produk->nama_produk }}"
                                     class="w-full h-full object-cover">
@@ -232,38 +236,40 @@
 
                                 @auth
 
-                                    <form action="{{ route('keranjang.tambah') }}"
-                                        method="POST"
-                                        onclick="event.stopPropagation()"
-                                        class="flex items-center gap-1.5">
+                                    @if (auth()->user()->role !== 'admin')
+                                        <form action="{{ route('keranjang.tambah') }}"
+                                            method="POST"
+                                            onclick="event.stopPropagation()"
+                                            class="flex items-center gap-1.5">
 
-                                        @csrf
+                                            @csrf
 
-                                        <input type="hidden" name="produk_id"
-                                            value="{{ $produk->getKey() }}">
+                                            <input type="hidden" name="produk_id"
+                                                value="{{ $produk->getKey() }}">
 
-                                        <button type="submit"
-                                            class="bg-[#1976d2] hover:bg-[#0d47a1] disabled:opacity-50 disabled:cursor-not-allowed text-white p-2 rounded-lg transition inline-flex items-center justify-center cursor-pointer"
-                                            title="Tambah ke Keranjang"
-                                            {{ $produk->stok <= 0 ? 'disabled' : '' }}>
+                                            <button type="submit"
+                                                class="bg-[#1976d2] hover:bg-[#0d47a1] disabled:opacity-50 disabled:cursor-not-allowed text-white p-2 rounded-lg transition inline-flex items-center justify-center cursor-pointer"
+                                                title="Tambah ke Keranjang"
+                                                {{ $produk->stok <= 0 ? 'disabled' : '' }}>
 
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
-                                                viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                                                stroke-linecap="round" stroke-linejoin="round">
-                                                <circle cx="9" cy="21" r="1" />
-                                                <circle cx="20" cy="21" r="1" />
-                                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-                                            </svg>
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                                                    viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                                                    stroke-linecap="round" stroke-linejoin="round">
+                                                    <circle cx="9" cy="21" r="1" />
+                                                    <circle cx="20" cy="21" r="1" />
+                                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                                                </svg>
 
-                                        </button>
+                                            </button>
 
-                                        <button type="submit" name="aksi" value="beli"
-                                            class="bg-[#0d47a1] hover:bg-[#1565c0] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-3 py-2 rounded-lg transition whitespace-nowrap cursor-pointer"
-                                            {{ $produk->stok <= 0 ? 'disabled' : '' }}>
-                                            Beli
-                                        </button>
+                                            <button type="submit" name="aksi" value="beli"
+                                                class="bg-[#0d47a1] hover:bg-[#1565c0] disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium px-3 py-2 rounded-lg transition whitespace-nowrap cursor-pointer"
+                                                {{ $produk->stok <= 0 ? 'disabled' : '' }}>
+                                                Beli
+                                            </button>
 
-                                    </form>
+                                        </form>
+                                    @endif
 
                                 @else
 
@@ -314,8 +320,6 @@
 
         </footer>
     @endguest
-
-    <!-- Modal Detail Produk -->
 
     <div id="detailModal"
         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 overflow-y-auto">

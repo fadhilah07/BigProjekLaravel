@@ -57,8 +57,8 @@
                     @forelse ($produks as $produk)
                         <tr class="border-b border-[#e2e8f0] hover:bg-[#f4f9ff] transition duration-150">
                             <td class="py-3 px-[14px]">{{ $loop->iteration }}</td>
-                            <td class="py-3 px-[14px]">
-                                @if ($produk->gambar)
+                           <td class="py-3 px-[14px]">
+                                @if ($produk->gambar && \Illuminate\Support\Facades\Storage::disk('public')->exists($produk->gambar))
                                     <img src="{{ asset('storage/' . $produk->gambar) }}" 
                                          alt="{{ $produk->nama_produk }}" 
                                          class="w-14 h-14 object-cover rounded-[6px] border border-[#90caf9]">
@@ -68,6 +68,7 @@
                                     </div>
                                 @endif
                             </td>
+                            
                             <td class="py-3 px-[14px] font-bold text-[#1e293b]">{{ $produk->nama_produk }}</td>
                             <td class="py-3 px-[14px] text-[#334155]">{{ $produk->kategori }}</td>
                             <td class="py-3 px-[14px] text-[#334155]">{{ $produk->ukuran }}</td>

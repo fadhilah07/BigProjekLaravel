@@ -34,8 +34,7 @@ class PembelianController extends Controller
     {
         abort_unless(Auth::user()->role === 'admin', 403);
 
-        $produks = Produk::all();
-
+       $produks = Produk::where('is_aktif', true)->orderBy('nama_produk')->get();
         return view('pembelian.create', compact('produks'));
     }
 
@@ -69,7 +68,10 @@ class PembelianController extends Controller
             return view('pembelian.edit_pelanggan', compact('pembelian'));
         }
 
-        $produks = Produk::all();
+       $produks = Produk::where('is_aktif', true)
+            ->orWhere('id', $pembelian->produk_id)
+            ->orderBy('nama_produk')
+            ->get();
 
         return view('pembelian.edit', compact('pembelian', 'produks'));
     }

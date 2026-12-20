@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\DB;
 
 class KeranjangController extends Controller
 {
-    // Menghitung harga satuan setelah promo
     private function hargaSatuan(Keranjang $item): float
     {
         $produk = $item->produk;
@@ -27,13 +26,12 @@ class KeranjangController extends Controller
             : $harga;
     }
 
-    // Menghitung subtotal
     private function subtotal(Keranjang $item): float
     {
         return round($this->hargaSatuan($item) * $item->jumlah, 2);
     }
 
-    // Menampilkan daftar keranjang
+    
     public function index(Request $request)
     {
         $items = Keranjang::with('produk.promoAktif')
@@ -73,6 +71,10 @@ class KeranjangController extends Controller
             $produk = Produk::whereKey($request->produk_id)
                 ->lockForUpdate()
                 ->firstOrFail();
+
+            if (! $produk->is_aktif) {
+                return back()->with('error', 'Produk sudah tidak tersedia.');
+            }
 
             if ($produk->stok <= 0) {
                 return back()->with('error', 'Stok produk habis.');
@@ -133,12 +135,11 @@ class KeranjangController extends Controller
             ->get();
 
         if ($items->count() !== count($ids) ||
-            $items->contains(fn ($item) => ! $item->produk)) {
+            $items->contains(fn ($item) => ! $item->produk || ! $item->produk->is_aktif)) {
 
             return redirect()->route('keranjang.index')
                 ->with('error', 'Produk yang dipilih tidak tersedia.');
         }
-
         $subtotals = $items->mapWithKeys(fn ($item) => [
             $item->getKey() => $this->subtotal($item),
         ]);
@@ -168,8 +169,8 @@ class KeranjangController extends Controller
                 ->lockForUpdate()
                 ->get();
 
-            if ($items->count() !== count($data['keranjang_ids']) ||
-                $items->contains(fn ($item) => ! $item->produk)) {
+           if ($items->count() !== count($data['keranjang_ids']) ||
+                $items->contains(fn ($item) => ! $item->produk || ! $item->produk->is_aktif)) {
 
                 return redirect()->route('keranjang.index')
                     ->with('error', 'Produk yang dipilih tidak tersedia.');

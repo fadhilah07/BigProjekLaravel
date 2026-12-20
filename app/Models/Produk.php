@@ -17,6 +17,11 @@ class Produk extends Model
         'harga',
         'stok',
         'gambar',
+        'is_aktif',
+    ];
+
+    protected $casts = [
+        'is_aktif' => 'boolean',
     ];
 
     public function promoAktif()

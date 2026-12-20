@@ -30,11 +30,11 @@
         <div class="mb-[18px]">
             <label for="kategori" class="block font-semibold text-[#0d47a1] mb-[6px] text-[14px]">Kategori Fashion</label>
             <input type="text" id="kategori" name="kategori" list="daftar-kategori"
-                   value="{{ old('kategori') }}" placeholder="Pilih atau ketik kategori (misal: Atasan, Celana, Jaket)"
+                   value="{{ old('kategori') }}" placeholder="Pilih atau ketik kategori (misal: Atasan, Bawahan, Kerudung)"
                    class="w-full px-[14px] py-[10px] border border-[#90caf9] rounded-[6px] text-[14px] focus:outline-none focus:border-[#1976d2] focus:ring-[3px] focus:ring-[#1976d2]/15 transition">
             <datalist id="daftar-kategori">
-                <option value="Baju">
-                <option value="Celana">
+                <option value="Atasan">
+                <option value="Bawahan">
                 <option value="Kerudung">
                 <option value="Aksesoris">
             </datalist>

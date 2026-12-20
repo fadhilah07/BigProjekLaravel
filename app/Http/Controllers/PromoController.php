@@ -13,9 +13,12 @@ class PromoController extends Controller
         $search = $request->search;
 
         $produks = Produk::with('promoAktif')
+            ->where('is_aktif', true)
             ->when($search, function ($query) use ($search) {
-                $query->where('nama_produk', 'like', "%{$search}%")
+                $query->where(function ($q) use ($search) {
+                    $q->where('nama_produk', 'like', "%{$search}%")
                       ->orWhere('kategori', 'like', "%{$search}%");
+                });
             })
             ->latest()
             ->get();
@@ -25,7 +28,9 @@ class PromoController extends Controller
 
     public function create(Request $request)
     {
-        $produks = Produk::orderBy('nama_produk')->get();
+        $produks = Produk::where('is_aktif', true)
+            ->orderBy('nama_produk')
+            ->get();
         $selectedProdukId = $request->produk_id;
 
         return view('promo.create', compact('produks', 'selectedProdukId'));
@@ -54,7 +59,9 @@ class PromoController extends Controller
 
     public function edit(Promo $promo)
     {
-        $produks = Produk::orderBy('nama_produk')->get();
+        $produks = Produk::where('is_aktif', true)
+            ->orderBy('nama_produk')
+            ->get();
         return view('promo.edit', compact('promo', 'produks'));
     }
 

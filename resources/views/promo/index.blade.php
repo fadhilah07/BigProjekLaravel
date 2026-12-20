@@ -15,14 +15,13 @@
             </p>
         </div>
 
-        <!-- Pesan Berhasil -->
         @if(session('success'))
             <div class="bg-green-100 border border-green-300 text-green-700 p-4 rounded-xl mb-6">
                 {{ session('success') }}
             </div>
         @endif
 
-        <!-- Tabel Promo -->
+       
         <div class="bg-white rounded-2xl shadow-sm overflow-hidden">
 
            <div class="p-6 border-b">
@@ -38,7 +37,6 @@
 
             </div>
 
-            <!-- Pencarian -->
             <div class="p-6">
                 <form action="{{ route('promo.index') }}" method="GET"
                       class="flex flex-col sm:flex-row gap-3">
@@ -62,7 +60,6 @@
                 </form>
             </div>
 
-            <!-- Isi Tabel -->
             <div class="overflow-x-auto">
 
                 <table class="w-full text-sm text-left">

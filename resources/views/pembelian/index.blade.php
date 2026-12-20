@@ -67,8 +67,8 @@
                 {{ $pembelian->nama_pelanggan }}
             </td>
 
-            <td class="border p-2">
-                {{ $pembelian->produk->nama_produk }}
+           <td class="border p-2">
+                {{ $pembelian->produk?->nama_produk ?? 'Produk tidak tersedia' }}
             </td>
 
             <td class="border p-2">
