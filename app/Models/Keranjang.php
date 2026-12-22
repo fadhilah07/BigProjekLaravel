@@ -14,7 +14,6 @@ class Keranjang extends Model
         return $this->belongsTo(User::class);
     }
 
-    // Model Produk dibuat oleh Anggota 1
     public function produk(): BelongsTo
     {
         return $this->belongsTo(Produk::class);

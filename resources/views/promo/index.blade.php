@@ -5,7 +5,6 @@
 
     <div class="max-w-7xl mx-auto">
 
-        <!-- Header -->
         <div class="mb-8">
             <h1 class="text-3xl font-bold text-blue-900">
                 Manajemen Promo
@@ -158,23 +157,16 @@
                             </tr>
 
                         @empty
-
                             <tr>
                                 <td colspan="7" class="p-10 text-center text-gray-500">
                                     Belum ada data produk.
                                 </td>
                             </tr>
-
                         @endforelse
-
                     </tbody>
-
                 </table>
-
             </div>
-
         </div>
-
     </div>
 </div>
 @endsection

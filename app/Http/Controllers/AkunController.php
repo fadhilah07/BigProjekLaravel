@@ -18,7 +18,6 @@ class AkunController extends Controller
 
     public function login(Request $request)
     {
-        
         $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',

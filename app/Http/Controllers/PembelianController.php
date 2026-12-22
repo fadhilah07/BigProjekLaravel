@@ -9,14 +9,14 @@ use Illuminate\Support\Facades\Auth;
 
 class PembelianController extends Controller
 {
-    // Menampilkan riwayat pembelian
+    
     public function index(Request $request)
     {
         $search = $request->search;
 
         $query = Pembelian::with('produk');
 
-        // Pelanggan hanya melihat pembelian miliknya
+        
         if (Auth::user()->role !== 'admin') {
             $query->where('user_id', Auth::id());
         }
@@ -33,7 +33,6 @@ class PembelianController extends Controller
         return view('pembelian.index', compact('pembelians', 'search'));
     }
 
-    // Menampilkan form tambah khusus admin
     public function create()
     {
         abort_unless(Auth::user()->role === 'admin', 403);
@@ -43,7 +42,6 @@ class PembelianController extends Controller
         return view('pembelian.create', compact('produks'));
     }
 
-    // Menyimpan data pembelian
     public function store(Request $request)
     {
         abort_unless(Auth::user()->role === 'admin', 403);
@@ -60,7 +58,6 @@ class PembelianController extends Controller
             ->with('success', 'Data berhasil ditambahkan');
     }
 
-    // Menampilkan form edit
     public function edit(Pembelian $pembelian)
     {
         $this->cekAkses($pembelian);
@@ -81,12 +78,10 @@ class PembelianController extends Controller
         return view('pembelian.edit', compact('pembelian', 'produks'));
     }
 
-    // Memperbarui data pembelian
     public function update(Request $request, Pembelian $pembelian)
     {
         $this->cekAkses($pembelian);
 
-        // Pelanggan hanya dapat mengubah metode pembayaran
         if (Auth::user()->role !== 'admin') {
 
             abort_unless(
@@ -103,7 +98,6 @@ class PembelianController extends Controller
                 ->with('success', 'Metode pembayaran berhasil diubah');
         }
 
-        // Admin hanya dapat mengubah status pembayaran
         $data = $request->validate([
             'status_pembayaran' => 'required|in:Belum Lunas,Lunas',
         ]);
@@ -114,7 +108,6 @@ class PembelianController extends Controller
             ->with('success', 'Status pembayaran berhasil diubah');
     }
 
-    // Menghapus data khusus admin
     public function destroy(Pembelian $pembelian)
     {
         abort_unless(Auth::user()->role === 'admin', 403);
@@ -125,7 +118,6 @@ class PembelianController extends Controller
             ->with('success', 'Data berhasil dihapus');
     }
 
-    // Memeriksa hak akses pembelian
     private function cekAkses(Pembelian $pembelian)
     {
         abort_unless(
@@ -136,7 +128,6 @@ class PembelianController extends Controller
         );
     }
 
-    // Validasi data admin
     private function validasi(Request $request)
     {
         return $request->validate([

@@ -59,7 +59,7 @@ class KeranjangController extends Controller
         ));
     }
 
-    // Menambahkan produk ke keranjang
+    
     public function tambah(Request $request)
     {
         $request->validate([
@@ -99,7 +99,7 @@ class KeranjangController extends Controller
                 ]);
             }
 
-            // Tombol beli langsung menuju checkout
+            
             if ($request->input('aksi') === 'beli') {
                 return redirect()->route('keranjang.checkout.form', [
                     'item' => $item->getKey(),
@@ -111,7 +111,7 @@ class KeranjangController extends Controller
         }, 3);
     }
 
-    // Menampilkan halaman checkout
+    
     public function showCheckout(Request $request)
     {
         $data = $request->validate([
@@ -151,7 +151,7 @@ class KeranjangController extends Controller
         ));
     }
 
-    // Menyimpan pembelian
+   
     public function checkout(Request $request)
     {
         $data = $request->validate([
@@ -194,7 +194,6 @@ class KeranjangController extends Controller
 
                 $total += $subtotal;
 
-                // Stok sudah dikurangi saat masuk keranjang
                 $item->delete();
             }
 
@@ -205,7 +204,7 @@ class KeranjangController extends Controller
         }, 3);
     }
 
-    // Memperbarui jumlah item
+    
     public function update(Request $request, string $id)
     {
         $request->validate([
@@ -249,7 +248,7 @@ class KeranjangController extends Controller
         }, 3);
     }
 
-    // Menghapus produk dari keranjang dan mengembalikan stok
+    
     public function destroy(string $id)
     {
         return DB::transaction(function () use ($id) {
@@ -275,11 +274,4 @@ class KeranjangController extends Controller
         }, 3);
     }
 
-    public function create() {}
-
-    public function store(Request $request) {}
-
-    public function show(string $id) {}
-
-    public function edit(string $id) {}
 }

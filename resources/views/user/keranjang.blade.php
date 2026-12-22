@@ -96,9 +96,7 @@
                         @endphp
 
                         <tr class="border-b border-slate-100">
-
                             <td class="px-4 py-3.5 text-center">
-
                                 <input type="checkbox"
                                     form="formCheckout"
                                     name="keranjang_ids[]"
@@ -106,7 +104,6 @@
                                     data-subtotal="{{ $subtotalItem }}"
                                     checked
                                     class="item-checkbox w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer">
-
                             </td>
 
                             <td class="px-4 py-3.5 text-slate-800">
@@ -138,9 +135,7 @@
                                         class="border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-medium px-3 py-1.5 rounded transition cursor-pointer">
                                         Ubah
                                     </button>
-
                                 </form>
-
                             </td>
 
                             <td class="px-4 py-3.5 text-right text-slate-800 whitespace-nowrap">
@@ -157,11 +152,9 @@
                                 </button>
 
                             </td>
-
                         </tr>
 
                     @empty
-
                         <tr>
                             <td colspan="7" class="px-4 py-6 text-center text-slate-500 bg-white">
                                 Tidak ada produk di keranjang
@@ -171,11 +164,8 @@
                     @endforelse
 
                 </tbody>
-
                 <tfoot class="bg-[#f7f7f4] border-t border-slate-200">
-
                     <tr>
-
                         <td colspan="5"
                             class="px-4 py-3 text-right font-bold text-slate-900">
                             Total
@@ -183,25 +173,18 @@
 
                         <td id="totalHarga"
                             class="px-4 py-3 text-right font-bold text-slate-900 whitespace-nowrap">
-
                             Rp {{ number_format($items->isEmpty() ? 0 : $total, 0, ',', '.') }}
-
                         </td>
-
                         <td></td>
-
                     </tr>
 
                 </tfoot>
-
             </table>
 
         </div>
 
         @if ($items->isNotEmpty())
-
             <div class="mt-5 flex justify-end">
-
                 <form id="formCheckout"
                     action="{{ route('keranjang.checkout.form') }}"
                     method="GET">
@@ -219,8 +202,7 @@
 
     </main>
 
-    {{-- Pop-up Konfirmasi Hapus --}}
-
+    
     <div id="modalHapus"
         style="display: none; position: fixed; inset: 0; z-index: 50; background-color: rgba(0, 0, 0, 0.55); align-items: center; justify-content: center; padding: 16px;">
 
@@ -253,18 +235,11 @@
                         style="background-color: #dc2626; color: #ffffff; border: none; border-radius: 8px; padding: 9px 16px; font-size: 14px; font-weight: 500; cursor: pointer;">
                         Ya, Hapus
                     </button>
-
                 </form>
-
             </div>
-
         </div>
-
     </div>
-
     <script>
-
-        // Script Modal Hapus
 
         const modalHapus = document.getElementById('modalHapus');
         const formHapus = document.getElementById('formHapusKeranjang');
@@ -300,8 +275,7 @@
 
         });
 
-        // Script Pilih Produk dan Hitung Total Otomatis
-
+       
         const checkAll = document.getElementById('checkAll');
         const itemCheckboxes = document.querySelectorAll('.item-checkbox');
         const totalHargaEl = document.getElementById('totalHarga');
@@ -359,7 +333,5 @@
         hitungTotalTerpilih();
 
     </script>
-
 </body>
-
 </html>

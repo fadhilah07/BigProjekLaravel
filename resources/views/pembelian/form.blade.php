@@ -6,7 +6,6 @@
     </div>
 @endif
 
-<!-- Nama Pelanggan -->
 <div class="mb-4">
 
     <label>Nama Pelanggan</label>
@@ -19,7 +18,6 @@
 
 </div>
 
-<!-- Produk -->
 <div class="mb-4">
 
     <label>Produk</label>
@@ -44,7 +42,6 @@
 
 </div>
 
-<!-- Jumlah Beli -->
 <div class="mb-4">
 
     <label>Jumlah Beli</label>
@@ -58,13 +55,10 @@
 
 </div>
 
-<!-- Metode Pembayaran -->
+
 <div class="mb-4">
-
     <label>Metode Pembayaran</label>
-
     <select name="metode_pembayaran" class="w-full border rounded p-2">
-
         @foreach(['Tunai', 'Transfer', 'E-Wallet', 'Cicilan'] as $metode)
 
             <option value="{{ $metode }}"
@@ -80,9 +74,7 @@
 
 </div>
 
-<!-- Status Pembayaran -->
 <div class="mb-4">
-
     <label>Status Pembayaran</label>
 
     <select name="status_pembayaran" class="w-full border rounded p-2")>
