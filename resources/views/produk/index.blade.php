@@ -13,9 +13,15 @@
             </a>
         </div>
 
-        @if (session('success'))
+       @if (session('success'))
             <div class="bg-[#e3f2fd] text-[#0d47a1] px-4 py-3 rounded-[6px] mb-5 font-medium text-[15px]">
                 {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="bg-red-50 text-red-700 border border-red-300 px-4 py-3 rounded-[6px] mb-5 font-medium text-[15px]">
+                {{ session('error') }}
             </div>
         @endif
 

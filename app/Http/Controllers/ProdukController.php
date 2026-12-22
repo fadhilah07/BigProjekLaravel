@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Pembelian;
 use App\Models\Produk;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -143,12 +144,21 @@ class ProdukController extends Controller
     }
 
    public function destroy($id)
-    {
-        $produk = Produk::where('is_aktif', true)->findOrFail($id);
+{
+    $produk = Produk::where('is_aktif', true)->findOrFail($id);
 
-        $produk->update(['is_aktif' => false]);
+    $adaBelumLunas = Pembelian::where('produk_id', $produk->id)
+        ->whereRaw('LOWER(status_pembayaran) != ?', ['lunas'])
+        ->exists();
 
+    if ($adaBelumLunas) {
         return redirect()->route('produk.index')
-            ->with('success', 'Produk berhasil dihapus dari katalog.');
+            ->with('error', 'Produk tidak bisa dihapus karena masih ada transaksi yang belum lunas.');
     }
+
+    $produk->update(['is_aktif' => false]);
+
+    return redirect()->route('produk.index')
+        ->with('success', 'Produk berhasil dihapus dari katalog.');
+}
 }
