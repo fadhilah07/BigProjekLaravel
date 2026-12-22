@@ -18,10 +18,10 @@
 @endif
 
 @if (auth()->user()->role === 'admin')
-<a href="{{ route('pembelian.create') }}"
+{{-- <a href="{{ route('pembelian.create') }}"
    class="bg-blue-600 text-white px-4 py-2 rounded">
     Tambah Pembelian
-</a>
+</a> --}}
 @endif
 
 <form action="{{ route('pembelian.index') }}"
@@ -30,7 +30,7 @@
     <input type="text"
            name="search"
            value="{{ request('search') }}"
-           placeholder="Cari nama pelanggan"
+           placeholder="Cari nama produk"
            class="border bg-white p-2 rounded">
 
     <button class="bg-gray-700 text-white px-4 py-2 rounded">

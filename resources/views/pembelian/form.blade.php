@@ -15,7 +15,7 @@
            name="nama_pelanggan"
            value="{{ old('nama_pelanggan', $pembelian->nama_pelanggan ?? '') }}"
            class="w-full border rounded p-2"
-           required>
+           required disabled>
 
 </div>
 
@@ -31,7 +31,7 @@
         @foreach($produks as $produk)
 
             <option value="{{ $produk->id }}"
-                @selected(old('produk_id', $pembelian->produk_id ?? '') == $produk->id)>
+                @selected(old('produk_id', $pembelian->produk_id ?? '') == $produk->id) disabled>
 
                 {{ $produk->nama_produk }} -
                 Rp{{ number_format($produk->harga, 0, ',', '.') }}
@@ -54,7 +54,7 @@
            min="1"
            value="{{ old('jumlah_beli', $pembelian->jumlah_beli ?? 1) }}"
            class="w-full border rounded p-2"
-           required>
+           required disabled>
 
 </div>
 
@@ -68,7 +68,7 @@
         @foreach(['Tunai', 'Transfer', 'E-Wallet', 'Cicilan'] as $metode)
 
             <option value="{{ $metode }}"
-                @selected(old('metode_pembayaran', $pembelian->metode_pembayaran ?? 'Tunai') == $metode)>
+                @selected(old('metode_pembayaran', $pembelian->metode_pembayaran ?? 'Tunai') == $metode) disabled>
 
                 {{ $metode }}
 
@@ -85,12 +85,12 @@
 
     <label>Status Pembayaran</label>
 
-    <select name="status_pembayaran" class="w-full border rounded p-2">
+    <select name="status_pembayaran" class="w-full border rounded p-2")>
 
         @foreach(['Belum Lunas', 'Lunas'] as $status)
 
             <option value="{{ $status }}"
-                @selected(old('status_pembayaran', $pembelian->status_pembayaran ?? 'Belum Lunas') == $status)>
+                @selected(old('status_pembayaran', $pembelian->status_pembayaran ?? 'Belum Lunas') == $status) >
 
                 {{ $status }}
 

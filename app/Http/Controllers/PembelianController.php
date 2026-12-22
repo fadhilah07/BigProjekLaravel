@@ -22,7 +22,11 @@ class PembelianController extends Controller
         }
 
         $pembelians = $query
-            ->where('nama_pelanggan', 'like', '%'.$search.'%')
+            ->when($request->filled('search'), function ($query) use ($search) {
+                $query->whereHas('produk', function ($q) use ($search) {
+                    $q->where('nama_produk', 'like', '%'.$search.'%');
+                });
+            })
             ->latest()
             ->get();
 
@@ -34,7 +38,8 @@ class PembelianController extends Controller
     {
         abort_unless(Auth::user()->role === 'admin', 403);
 
-       $produks = Produk::where('is_aktif', true)->orderBy('nama_produk')->get();
+        $produks = Produk::where('is_aktif', true)->orderBy('nama_produk')->get();
+
         return view('pembelian.create', compact('produks'));
     }
 
@@ -68,7 +73,7 @@ class PembelianController extends Controller
             return view('pembelian.edit_pelanggan', compact('pembelian'));
         }
 
-       $produks = Produk::where('is_aktif', true)
+        $produks = Produk::where('is_aktif', true)
             ->orWhere('id', $pembelian->produk_id)
             ->orderBy('nama_produk')
             ->get();
@@ -83,6 +88,7 @@ class PembelianController extends Controller
 
         // Pelanggan hanya dapat mengubah metode pembayaran
         if (Auth::user()->role !== 'admin') {
+
             abort_unless(
                 $pembelian->status_pembayaran === 'Belum Lunas', 403
             );
@@ -97,21 +103,15 @@ class PembelianController extends Controller
                 ->with('success', 'Metode pembayaran berhasil diubah');
         }
 
-        // Admin dapat mengubah seluruh data
-        $data = $this->validasi($request);
-
-        if ($pembelian->produk_id != $request->produk_id ||
-            $pembelian->jumlah_beli != $request->jumlah_beli) {
-
-            $produk = Produk::findOrFail($request->produk_id);
-
-            $data['total_harga'] = $produk->harga * $request->jumlah_beli;
-        }
+        // Admin hanya dapat mengubah status pembayaran
+        $data = $request->validate([
+            'status_pembayaran' => 'required|in:Belum Lunas,Lunas',
+        ]);
 
         $pembelian->update($data);
 
         return redirect()->route('pembelian.index')
-            ->with('success', 'Data berhasil diubah');
+            ->with('success', 'Status pembayaran berhasil diubah');
     }
 
     // Menghapus data khusus admin
